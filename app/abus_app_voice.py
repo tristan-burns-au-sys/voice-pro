@@ -5,6 +5,35 @@ import platform
 from pathlib import Path
 import random
 
+
+def get_gradio_launch_kwargs():
+    system = platform.system()
+    server_port = int(os.environ.get("GRADIO_SERVER_PORT", "7870"))
+    server_name = os.environ.get("GRADIO_SERVER_NAME")
+    is_docker = os.environ.get("DOCKER_CONTAINER") == "1"
+
+    if is_docker:
+        return {
+            "server_name": server_name or "0.0.0.0",
+            "server_port": server_port,
+            "share": False,
+            "inbrowser": False,
+        }
+
+    if system == "Windows":
+        return {
+            "share": False,
+            "server_name": None,
+            "server_port": server_port,
+            "inbrowser": True,
+        }
+
+    return {
+        "server_name": server_name or "0.0.0.0",
+        "server_port": server_port,
+        "share": False,
+    }
+
 current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.dirname(current_dir)
 sys.path.append(parent_dir)
@@ -56,28 +85,28 @@ from app.tab_live_translate import live_translate_tab
 
 ##############################################################################################
 # Gradio
-##############################################################################################    
+##############################################################################################
 
 
 def create_ui(user_config: UserConfig):
     # css/js strings
     css = ui.css
     js = ui.js
-    
-    system = platform.system()    
+
+    system = platform.system()
 
     # gradio 6: css/theme moved from Blocks() to launch()
     # fill_width=True: 모든 탭이 화면 전체 너비를 사용
     with gr.Blocks(title='Voice-Pro', fill_width=True) as gradio_interface:
         gr.HTML(f'<center><h6>{i18n("")}</h6></center>')
-        
+
         with gr.Tab(i18n("Dubbing Studio")):
             gulliver_tab(user_config)
-                        
+
         with gr.Tab(i18n("Whisper subtitles")):
-            subtitle_tab(user_config)            
-        
-        if system == "Windows":    
+            subtitle_tab(user_config)
+
+        if system == "Windows":
             with gr.Tab(i18n("Translation")):
                 with gr.Tabs():
                     with gr.Tab(i18n("VOD")):
@@ -91,41 +120,37 @@ def create_ui(user_config: UserConfig):
         with gr.Tab(i18n("Speech Generation")):
             tab_name = i18n('Azure-TTS') if azure_text_api_working() else i18n('Edge-TTS')
             with gr.Tab(tab_name):
-                tts_edge_tab(user_config)   
+                tts_edge_tab(user_config)
             with gr.Tab(i18n("F5-TTS (Single)")):
                 tts_f5_single_tab(user_config)
             with gr.Tab(i18n("F5-TTS (Multi)")):
                 tts_f5_multi_tab(user_config)
             with gr.Tab(i18n("CosyVoice")):
-                tts_cosyvoice_tab(user_config) 
+                tts_cosyvoice_tab(user_config)
             with gr.Tab(i18n("kokoro")):
-                tts_kokoro_tab(user_config)                                                    
+                tts_kokoro_tab(user_config)
 
         # with gr.Tab(i18n("AI Cover")):
-        #     with gr.Tabs():                      
+        #     with gr.Tabs():
         #         with gr.Tab(i18n("Cover Studio")):
-        #             aicover_tab(user_config)                                    
+        #             aicover_tab(user_config)
         #         with gr.Tab(i18n("Demixing")):
-        #             demixing_tab(user_config)            
-            
-        create_app_footer()    
-        
-        
+        #             demixing_tab(user_config)
+
+        create_app_footer()
+
+
         gradio_interface.load(None, None, None, js="() => document.getElementsByTagName('body')[0].classList.add('dark')")
         gradio_interface.load(None, None, None, js=f"() => {{{js}}}")
-                    
+
+
+    launch_kwargs = get_gradio_launch_kwargs()
+    launch_kwargs.update({"css": css, "theme": ui.theme})
 
     if system == "Windows":
-        gradio_interface.launch(
-            share=False,
-            server_name=None,
-            server_port=7870,
-            inbrowser=True,
-            css=css,
-            theme=ui.theme
-        )
+        gradio_interface.launch(**launch_kwargs)
     elif system == "Linux" or system == "Darwin":  # Linux or macOS
-        gradio_interface.launch(css=css, theme=ui.theme)
+        gradio_interface.launch(**launch_kwargs)
     else:
         print(f"Unsupported systems: {system}")
 
@@ -140,9 +165,9 @@ def create_app_footer():
     footer_items.append(f"python: `{python_version}`")
     footer_items.append(f"torch: `{torch_version}`")
     footer_items.append(f"gradio: `{gradio_version}`")
-    
+
     genuine = "activated version"
-    footer_items.append(f"{genuine}")    
+    footer_items.append(f"{genuine}")
 
     gr.Markdown(
         " | ".join(footer_items),

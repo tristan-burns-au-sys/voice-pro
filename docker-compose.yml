@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     container_name: voice-pro
     ports:
-      - "7870:7870"
+      - "127.0.0.1:7870:7870"
     environment:
       - DOCKER_CONTAINER=1
       - GRADIO_SERVER_NAME=0.0.0.0

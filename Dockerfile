@@ -33,4 +33,4 @@ RUN uv venv /opt/venv && uv sync --frozen --extra cpu --no-dev
 
 EXPOSE 7870
 
-CMD ["bash", "-lc", "python start-abus.py voice && python start-voice.py"]
+CMD ["bash", "-lc", "/opt/venv/bin/python start-abus.py voice && /opt/venv/bin/python start-voice.py"]

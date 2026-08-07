@@ -1,5 +1,5 @@
 {
-    asr_engine: "whisperX",
+    asr_engine: "faster-whisper",
     gradio_language: "Korean",
     whisper_model: "tiny",
     faster_whisper_model: "base",

@@ -314,11 +314,12 @@ if args.api or args.public_api:
     add_extension('openai', last=True)
 
 # Load model-specific settings
-with Path(f'{args.model_dir}/config.yaml') as p:
-    if p.exists():
-        model_config = yaml.safe_load(open(p, 'r').read())
-    else:
-        model_config = {}
+config_path = Path(f'{args.model_dir}/config.yaml')
+if config_path.exists():
+    with open(config_path, 'r', encoding='utf-8') as handle:
+        model_config = yaml.safe_load(handle.read())
+else:
+    model_config = {}
 
 # Load custom model-specific settings
 user_config = load_user_config()

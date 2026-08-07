@@ -13,6 +13,17 @@ import structlog
 logger = structlog.get_logger()
 
 class UserConfig:
+    _ASR_ENGINE_ALIASES = {
+        "whisperx": "faster-whisper",
+        "whisper-x": "faster-whisper",
+        "whisper_x": "faster-whisper",
+        "whisper": "whisper",
+        "faster-whisper": "faster-whisper",
+        "faster_whisper": "faster-whisper",
+        "whisper-timestamped": "whisper-timestamped",
+        "whisper_timestamped": "whisper-timestamped",
+    }
+
     def __init__(self, user_config_path):
         self.user_config_path = user_config_path
         self.default_user_config = {
@@ -49,8 +60,8 @@ class UserConfig:
             "denoise_level" : 0,
             "whisper_compute_type" : 'default',
             "whisper_highlight_words" : False,
-            "last_folder" : ".",     
-            "xtts_language": "Korean",                                
+            "last_folder" : ".",
+            "xtts_language": "Korean",
             "xtts_voice": "",
             "xtts_rate": 1,
             "xtts_volume": 1,
@@ -62,10 +73,10 @@ class UserConfig:
             "azure_tts_volume": 0,
             "edge_tts_pitch": 0,
             "edge_tts_rate": 0,
-            "edge_tts_volume": 0,            
+            "edge_tts_volume": 0,
             "f5_single_language": "English",
             "f5_multi_language1": "English",
-            "f5_multi_language2": "English",            
+            "f5_multi_language2": "English",
             "cosy_voice_language": "English",
             "cosy_model": "CosyVoice2-0.5B",
             "kokoro_language": "American English",
@@ -76,7 +87,7 @@ class UserConfig:
             "rvc_rms_mix_rate": 1,
             "rvc_protect": 0.23,
             "rvc_hop_length": 256,
-            "rvc_clean_strength": 0.2,   
+            "rvc_clean_strength": 0.2,
             "var_enable": False,
             "var_mode": 0,
             "vsr_enable": True,
@@ -84,7 +95,7 @@ class UserConfig:
             "vsr_scale": 2,
             "compression_enable": True,
             "compression_crf": 23,
-            "compression_preset": "medium"            
+            "compression_preset": "medium"
             }
         self.user_config = self.load_user_config()
 
@@ -92,16 +103,34 @@ class UserConfig:
     def load_user_config(self):
         try:
             with open(self.user_config_path, "r", encoding='utf-8') as file:
-                return json5.load(file)
+                loaded = json5.load(file)
+                if isinstance(loaded, dict):
+                    normalized = dict(loaded)
+                    engine = normalized.get("asr_engine")
+                    if isinstance(engine, str):
+                        normalized["asr_engine"] = self.normalize_asr_engine(engine)
+                    return normalized
+                return self.default_user_config
         except Exception as e:
             logger.error(f"[config.py] load_user_config - Error transcribing file: {e}")
             return self.default_user_config
+
+    def normalize_asr_engine(self, engine):
+        if not isinstance(engine, str):
+            return "faster-whisper"
+        return self._ASR_ENGINE_ALIASES.get(engine.lower(), "faster-whisper")
 
     def save_user_config(self):
         with open(self.user_config_path, "w", encoding='utf-8') as file:
             json5.dump(self.user_config, file, indent=4)
 
     def get(self, key, default=None):
+        if key == "asr_engine":
+            value = self.user_config.get(key, default)
+            if isinstance(value, str):
+                return self.normalize_asr_engine(value)
+            return default if default is not None else self.default_user_config.get(key, key)
+
         value = self.user_config.get(key, default)
         if value != None:
             return value
@@ -109,7 +138,7 @@ class UserConfig:
             return self.default_user_config.get(key, key)
 
     def set(self, key, value):
+        if key == "asr_engine" and isinstance(value, str):
+            value = self.normalize_asr_engine(value)
         self.user_config[key] = value
         self.save_user_config()
-
-
