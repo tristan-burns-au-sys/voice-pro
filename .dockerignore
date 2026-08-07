@@ -1,0 +1,17 @@
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.log
+.git/
+.gitignore
+.venv/
+venv/
+installer_files/
+workspace/
+model/
+*.sqlite3
+*.db
+.DS_Store
+.vscode/

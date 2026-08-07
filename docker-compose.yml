@@ -1,0 +1,19 @@
+services:
+  voice-pro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voice-pro
+    ports:
+      - "7870:7870"
+    environment:
+      - DOCKER_CONTAINER=1
+      - GRADIO_SERVER_NAME=0.0.0.0
+      - GRADIO_SERVER_PORT=7870
+      - GPU_CHOICE=C
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./workspace:/app/workspace
+      - ./model:/app/model
+      - ./installer_files:/app/installer_files
+    restart: unless-stopped
