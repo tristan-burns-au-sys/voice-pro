@@ -194,3 +194,15 @@ model/f5-tts/voice_15s.zip
 /model/kokoro
 /model/edge-tts
 /model/cosyvoice
+
+# Any-depth runtime state, dependencies, Python caches, build and test artifacts
+_ops/
+graphify-out/
+node_modules/
+.ruff_cache/
+test-results/
+
+# Force-track ring reference template
+.env.*
+!.env.example
+!.env.ring-ref

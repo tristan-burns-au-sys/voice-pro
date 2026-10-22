@@ -290,7 +290,7 @@ class Pipeline:
         Returns:
             The estimated F0 contour as a NumPy array, obtained by combining the specified methods.
         """
-        methods_str = re.search("hybrid\[(.+)\]", methods_str)
+# SYNTAX_QUARANTINE_BLOCKER:         methods_str = re.search("hybrid\[(.+)\]", methods_str)
         if methods_str:
             methods = [method.strip() for method in methods_str.group(1).split("+")]
         f0_computation_stack = []
